@@ -1,0 +1,10 @@
+{
+  "name": "brollgenie-website",
+  "version": "1.0.0",
+  "description": "B-Roll Genie - Admin Dashboard & Website",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  }
+}

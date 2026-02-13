@@ -1,0 +1,3 @@
+// Supabase Configuration for B-Roll Genie Admin
+const SUPABASE_URL = 'https://huupfxjxudrlpunpakcr.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1dXBmeGp4dWRybHB1bnBha2NyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA3NzA1ODcsImV4cCI6MjA4NjM0NjU4N30.FQSq7kdqQAWok1d6l7eRh3PxhAJ7Dn66KYbKtUiBhzA';
