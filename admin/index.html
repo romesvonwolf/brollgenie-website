@@ -509,14 +509,14 @@
 
 <script>
 // Initialize Supabase client
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentUser = null;
 let selectedFile = null;
 
 // ==================== AUTH ====================
 async function checkSession() {
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await sb.auth.getSession();
     if (session) {
         currentUser = session.user;
         showDashboard();
@@ -537,7 +537,7 @@ async function handleLogin() {
     errorEl.textContent = '';
     document.getElementById('btn-login').textContent = 'Signing in...';
     
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
     
     if (error) {
         errorEl.textContent = error.message;
@@ -567,7 +567,7 @@ async function handleSignUp() {
     errorEl.textContent = '';
     document.getElementById('btn-signup').textContent = 'Creating account...';
     
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await sb.auth.signUp({ email, password });
     
     if (error) {
         errorEl.textContent = error.message;
@@ -577,7 +577,7 @@ async function handleSignUp() {
     
     if (data.user) {
         // Auto sign-in after signup
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: signInData, error: signInError } = await sb.auth.signInWithPassword({ email, password });
         if (signInError) {
             errorEl.textContent = 'Account created! Please check your email to confirm, then sign in.';
             document.getElementById('btn-signup').textContent = 'Create Account';
@@ -590,7 +590,7 @@ async function handleSignUp() {
 }
 
 async function handleLogout() {
-    await supabase.auth.signOut();
+    await sb.auth.signOut();
     currentUser = null;
     document.getElementById('dashboard').classList.remove('active');
     document.getElementById('login-screen').style.display = 'flex';
@@ -667,7 +667,7 @@ async function submitRelease() {
         // 1. Upload ZIP to Supabase Storage
         const filePath = `releases/brollgenie-v${version}.zip`;
         
-        const { data: uploadData, error: uploadError } = await supabase.storage
+        const { data: uploadData, error: uploadError } = await sb.storage
             .from('extension-releases')
             .upload(filePath, selectedFile, {
                 cacheControl: '3600',
@@ -681,7 +681,7 @@ async function submitRelease() {
         progressStatus.textContent = 'Creating release record...';
         
         // 2. Create release record
-        const { data: release, error: dbError } = await supabase
+        const { data: release, error: dbError } = await sb
             .from('extension_releases')
             .insert({
                 version,
@@ -722,7 +722,7 @@ async function submitRelease() {
 async function loadReleases() {
     const listEl = document.getElementById('release-list');
     
-    const { data: releases, error } = await supabase
+    const { data: releases, error } = await sb
         .from('extension_releases')
         .select('*')
         .order('created_at', { ascending: false });
@@ -773,7 +773,7 @@ async function loadReleases() {
 }
 
 async function toggleActive(id, newState) {
-    const { error } = await supabase
+    const { error } = await sb
         .from('extension_releases')
         .update({ is_active: newState })
         .eq('id', id);
@@ -792,10 +792,10 @@ async function deleteRelease(id, version, downloadPath) {
     
     // Delete from storage first
     if (downloadPath) {
-        await supabase.storage.from('extension-releases').remove([downloadPath]);
+        await sb.storage.from('extension-releases').remove([downloadPath]);
     }
     
-    const { error } = await supabase
+    const { error } = await sb
         .from('extension_releases')
         .delete()
         .eq('id', id);
