@@ -425,6 +425,7 @@
         <input type="email" id="login-email" placeholder="Email address" autocomplete="email">
         <input type="password" id="login-password" placeholder="Password" autocomplete="current-password">
         <button class="btn-primary" id="btn-login" onclick="handleLogin()">Sign In</button>
+        <button class="btn-primary" id="btn-signup" onclick="handleSignUp()" style="margin-top:8px; background: linear-gradient(135deg, #1f6feb, #388bfd);">Create Account</button>
         <div class="login-error" id="login-error"></div>
     </div>
 </div>
@@ -547,6 +548,45 @@ async function handleLogin() {
     currentUser = data.user;
     showDashboard();
     loadReleases();
+}
+
+async function handleSignUp() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errorEl = document.getElementById('login-error');
+    
+    if (!email || !password) {
+        errorEl.textContent = 'Please enter email and password.';
+        return;
+    }
+    if (password.length < 6) {
+        errorEl.textContent = 'Password must be at least 6 characters.';
+        return;
+    }
+    
+    errorEl.textContent = '';
+    document.getElementById('btn-signup').textContent = 'Creating account...';
+    
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    
+    if (error) {
+        errorEl.textContent = error.message;
+        document.getElementById('btn-signup').textContent = 'Create Account';
+        return;
+    }
+    
+    if (data.user) {
+        // Auto sign-in after signup
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        if (signInError) {
+            errorEl.textContent = 'Account created! Please check your email to confirm, then sign in.';
+            document.getElementById('btn-signup').textContent = 'Create Account';
+            return;
+        }
+        currentUser = signInData.user;
+        showDashboard();
+        loadReleases();
+    }
 }
 
 async function handleLogout() {
